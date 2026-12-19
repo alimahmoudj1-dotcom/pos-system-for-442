@@ -1420,8 +1420,18 @@ function openPrintFrame(html) {
     try { w = window.open('', '_blank'); } catch (e) { w = null; }
     if (w && w.document) {
       try {
+        /* بعض إصدارات Chrome/Safari على الأيفون بترفض تفتح نافذة الطباعة
+           تلقائيًا. عشان كده بنحط زرار طباعة ظاهر فوق الصفحة نفسها، بيختفي
+           وقت الطباعة الفعلية (class="noprint")، فلو التشغيل التلقائي ما
+           اشتغلش، المستخدم يقدر يدوس عليه بنفسه. */
+        var btn = '<div class="noprint" style="position:sticky;top:0;z-index:999;background:#1f7a35;padding:10px;text-align:center">'
+          + '<button onclick="window.print()" style="font-size:16px;font-weight:bold;padding:10px 22px;border:0;border-radius:8px;background:#fff;color:#1f7a35">🖨 اطبع / احفظ PDF</button>'
+          + '<div style="color:#fff;font-size:12px;margin-top:6px">لو الطباعة ما فتحتش لوحدها، دوس على الزرار</div></div>';
+        var style = '<style>@media print{.noprint{display:none!important}}</style>';
+        var out = html.replace('<head>', '<head>' + style).replace('<body', '<body id="__printBody"').replace(/(<body[^>]*>)/, '$1' + btn);
+        if (out === html) out = style + btn + html;
         w.document.open();
-        w.document.write(html);
+        w.document.write(out);
         w.document.write('<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},400)})<\/script>');
         w.document.close();
         return;
